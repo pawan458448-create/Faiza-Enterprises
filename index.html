@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faiza Enterprises — Night Suit Business Portal</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #0f766e;
+      --danger: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--primary); color: #fff; padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.85; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    #syncStatus {
+      background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 999px; font-size: 0.78rem;
+    }
+    nav {
+      display: flex; gap: 8px; padding: 12px 24px; background: #fff;
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    nav button {
+      padding: 8px 16px; border: 1px solid var(--border); background: #fff;
+      border-radius: 6px; cursor: pointer; font-weight: 600; color: var(--text); white-space: nowrap;
+    }
+    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid-kpi {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card); padding: 16px; border-radius: 8px;
+      border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .kpi small { color: var(--muted); font-weight: 600; display: block; margin-bottom: 6px; }
+    .kpi strong { font-size: 1.35rem; color: var(--primary); }
+    .card {
+      background: var(--card); padding: 18px; border-radius: 8px;
+      border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .toolbar-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
+    }
+    form.form-grid, .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.9rem; background: #fff;
+    }
+    button.btn {
+      padding: 9px 14px; border: none; border-radius: 6px; font-weight: 600;
+      cursor: pointer; background: var(--primary); color: #fff;
+    }
+    button.btn-sm { padding: 4px 8px; font-size: 0.78rem; margin-right: 4px; }
+    button.btn-danger { background: var(--danger); }
+    button.btn-accent { background: var(--accent); }
+    button.btn-outline {
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f9fafb; font-weight: 600; color: var(--muted); }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-due { background: #fee2e2; color: #991b1b; }
+    .badge-partial { background: #fef3c7; color: #92400e; }
+    .low-stock { background: #fef2f2; }
+    .low-pill {
+      background: #fee2e2; color: #991b1b; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; margin-left: 4px;
+    }
+    .table-wrap { overflow-x: auto; }
+    .draft-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 14px; margin-top: 14px;
+    }
+    .order-footer-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    #pinScreen {
+      position: fixed; inset: 0; background: #0f172a; z-index: 2000;
+      display: flex; justify-content: center; align-items: center; padding: 16px;
+    }
+    #pinScreen.unlocked { display: none; }
+    .pin-card {
+      background: #fff; width: 100%; max-width: 360px; padding: 26px;
+      border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); text-align: center;
+    }
+    .pin-card h2 { margin: 0 0 6px; color: var(--primary); }
+    .pin-card p { margin: 0 0 16px; font-size: 0.85rem; color: var(--muted); }
+    .pin-card input { text-align: center; font-size: 1.2rem; letter-spacing: 6px; margin-bottom: 12px; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      z-index: 1000; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .slip-wrap {
+      background: #fff; width: 100%; max-width: 740px; max-height: 92vh; overflow-y: auto;
+      border-radius: 8px; padding: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+    .inv-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .slip-paper {
+      border: 1.5px solid #111827; padding: 18px 20px; color: #111827; background: #fff;
+    }
+    .slip-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      border-bottom: 1.5px solid #111827; padding-bottom: 12px; margin-bottom: 12px;
+    }
+    .slip-shop h3 { margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; text-transform: uppercase; }
+    .slip-shop p { margin: 2px 0; font-size: 0.84rem; color: #374151; }
+    .slip-meta-box {
+      border: 1px solid #111827; padding: 8px 12px; font-size: 0.84rem; min-width: 195px;
+      background: #f9fafb;
+    }
+    .slip-meta-box div { padding: 2px 0; }
+    .slip-party {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border: 1px solid #d1d5db; padding: 10px 12px; margin-bottom: 14px; font-size: 0.86rem;
+    }
+    .slip-table {
+      width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 0.88rem;
+    }
+    .slip-table th, .slip-table td {
+      border: 1px solid #111827; padding: 8px 10px; color: #111827;
+    }
+    .slip-table th {
+      background: #f3f4f6; font-weight: 700; text-transform: uppercase; font-size: 0.78rem;
+    }
+    .slip-transport-box {
+      border: 1px solid #d1d5db; background: #fafafa; padding: 8px 12px;
+      margin-bottom: 12px; font-size: 0.84rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .slip-footer {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .slip-terms {
+      flex: 1; min-width: 220px; font-size: 0.8rem; color: #374151;
+    }
+    .slip-sign {
+      margin-top: 24px; border-top: 1px dashed #374151; padding-top: 4px;
+      width: 180px; text-align: center; font-size: 0.78rem; font-weight: 600;
+    }
+    .slip-calc {
+      width: 265px; border: 1px solid #111827; font-size: 0.88rem;
+    }
+    .slip-calc-row {
+      display: flex; justify-content: space-between; padding: 6px 10px;
+      border-bottom: 1px solid #d1d5db;
+    }
+    .slip-calc-row:last-child { border-bottom: none; }
+    .slip-calc-grand {
+      display: flex; justify-content: space-between; padding: 8px 10px;
+      background: #f3f4f6; border-top: 1.5px solid #111827; border-bottom: 1.5px solid #111827;
+      font-weight: 700; font-size: 1rem;
+    }
+
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      html, body {
+        background: #fff !important; margin: 0 !important; padding: 0 !important;
+        height: auto !important; overflow: visible !important;
+      }
+      header, nav, .container, #pinScreen { display: none !important; }
+      #invoiceModal {
+        position: static !important; display: block !important; background: none !important;
+        padding: 0 !important; margin: 0 !important; overflow: visible !important;
+      }
+      .slip-wrap {
+        box-shadow: none !important; max-width: 100% !important; width: 100% !important;
+        max-height: none !important; padding: 0 !important; overflow: visible !important;
+      }
+      .slip-paper { break-inside: avoid; page-break-inside: avoid; }
+      .inv-toolbar { display: none !important; }
+      .slip-meta-box, .slip-table th, .slip-calc-grand, .slip-transport-box {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="pinScreen">
+  <div class="pin-card">
+    <h2>FAIZA ENTERPRISES</h2>
+    <p>Portal unlock karne ke liye 4-digit PIN daalein (Default: 1234)</p>
+    <input type="password" id="pinInput" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter') unlockPortal()" />
+    <button class="btn" style="width:100%;" onclick="unlockPortal()">Unlock Portal</button>
+  </div>
+</div>
+
+<header>
+  <div>
+    <h1>FAIZA ENTERPRISES</h1>
+    <p>Night Suit Manufacturing & Wholesale Management Portal (GitHub + Google Sheets)</p>
+  </div>
+  <div class="header-actions">
+    <span id="syncStatus">Loading from Google Sheet...</span>
+    <button class="btn btn-outline btn-sm" onclick="exportBackup()">Backup JSON</button>
+    <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFile').click()">Restore JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+    <button class="btn btn-outline btn-sm" onclick="lockPortal()">Lock</button>
+    <button class="btn btn-danger btn-sm" onclick="resetAllData()">Reset Demo</button>
+  </div>
+</header>
+
+<nav id="navTabs">
+  <button class="active" onclick="switchTab('inventory', this)">1. Inventory</button>
+  <button onclick="switchTab('orders', this)">2. Orders</button>
+  <button onclick="switchTab('payments', this)">3. Payments & Due</button>
+  <button onclick="switchTab('staff', this)">4. Staff Salary/Advance</button>
+  <button onclick="switchTab('expenses', this)">5. Expenses</button>
+  <button onclick="switchTab('pnl', this)">6. Month-End P&L</button>
+</nav>
+
+<div class="container">
+  <div id="inventory" class="section active">
+    <div class="grid-kpi" id="invKpis"></div>
+    <div class="card">
+      <h2>Add / Update Night Suit Design</h2>
+      <form class="form-grid" onsubmit="addInventory(event)">
+        <div><label>Design Code / Name</label><input id="invName" required placeholder="e.g. NS-101 Floral Cotton" /></div>
+        <div><label>Cost Price (₹)</label><input id="invCost" type="number" min="0" required /></div>
+        <div><label>Selling Price (₹)</label><input id="invSell" type="number" min="0" required /></div>
+        <div><label>Size S Qty</label><input id="invS" type="number" min="0" value="0" /></div>
+        <div><label>Size M Qty</label><input id="invM" type="number" min="0" value="0" /></div>
+        <div><label>Size L Qty</label><input id="invL" type="number" min="0" value="0" /></div>
+        <div><label>Size XL Qty</label><input id="invXL" type="number" min="0" value="0" /></div>
+        <div><button class="btn" type="submit">+ Save Design</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="toolbar-row">
+        <h2 style="margin:0;border:none;padding:0;">Current Stock & Catalog (Low Stock Alert &lt; 10 Pcs/Size)</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="invSearch" placeholder="Search design..." oninput="renderInventory()" style="width:180px;" />
+          <label style="margin:0;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="invLowOnly" onchange="renderInventory()" style="width:auto;" /> Low Stock Only
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Design</th><th>Cost</th><th>Selling</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>Total Pcs</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="invTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="orders" class="section">
+    <div class="card">
+      <h2>Create Multi-Item Order (Auto Stock Sync)</h2>
+      <div class="form-grid">
+        <div><label>Date</label><input id="ordDate" type="date" required /></div>
+        <div>
+          <label>Saved Party (Optional)</label>
+          <select id="ordPartySelect" onchange="fillPartyDetails()">
+            <option value="">-- Type New Party Below --</option>
+          </select>
+        </div>
+        <div><label>Customer / Party Name</label><input id="ordCust" required placeholder="e.g. Rahul Garments" /></div>
+        <div><label>Address / City</label><input id="ordAddr" placeholder="e.g. Sadar Bazar, Meerut" /></div>
+        <div><label>Phone</label><input id="ordPhone" placeholder="98XXXXXXXX" /></div>
+        <div><label>Transport / Parcel Note</label><input id="ordTransport" placeholder="e.g. TCI / 2 Bundles" /></div>
+      </div>
+
+      <div class="draft-box">
+        <div class="form-grid">
+          <div><label>Design</label><select id="ordDesign" onchange="syncDraftRate()"></select></div>
+          <div>
+            <label>Size</label>
+            <select id="ordSize">
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+            </select>
+          </div>
+          <div><label>Quantity</label><input id="ordQty" type="number" min="1" value="1" /></div>
+          <div><label>Rate (₹)</label><input id="ordRate" type="number" min="0" step="0.01" /></div>
+          <div><button class="btn btn-accent" type="button" onclick="addItemToDraft()">+ Add Item to Bill</button></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Design</th><th>Size</th><th>Rate</th><th>Qty</th><th>Amount</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="draftItemsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="order-footer-bar">
+        <div>
+          <strong>Order Total: </strong><span id="draftGrandTotal" style="font-size:1.15rem;color:var(--primary);font-weight:700;">₹0.00</span>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+          <div>
+            <label>Advance Paid (₹)</label>
+            <input id="ordPaid" type="number" min="0" value="0" style="width:160px;" />
+          </div>
+          <button class="btn" type="button" onclick="createOrder()">Save Order & Generate Slip</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar-row">
+        <h2 style="margin:0;border:none;padding:0;">Order Book</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="ordSearch" placeholder="Search party / #ID..." oninput="renderOrders()" style="width:180px;" />
+          <select id="ordStatusFilter" onchange="renderOrders()" style="width:140px;">
+            <option value="ALL">All Orders</option>
+            <option value="DUE">Due Only</option>
+            <option value="PAID">Paid Only</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th><th>Date</th><th>Party</th><th>Items Summary</th>
+              <th>Total Amount</th><th>Paid</th><th>Due</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="payments" class="section">
+    <div class="grid-kpi" id="payKpis"></div>
+    <div class="card">
+      <h2>Record Customer Due Payment</h2>
+      <form class="form-grid" onsubmit="recordPayment(event)">
+        <div><label>Date</label><input id="payDate" type="date" required /></div>
+        <div><label>Select Order (With Due)</label><select id="payOrderSelect" required></select></div>
+        <div><label>Amount Received (₹)</label><input id="payAmount" type="number" min="1" required /></div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="payMode">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank Transfer">Bank Transfer / NEFT</option>
+            <option value="Cheque">Cheque</option>
+          </select>
+        </div>
+        <div><label>Remark</label><input id="payNote" placeholder="Optional note" /></div>
+        <div><button class="btn btn-accent" type="submit">+ Add Receipt</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Customer Due Summary</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Party Name</th><th>Phone</th><th>Total Billed</th><th>Total Paid</th><th>Net Due</th></tr>
+          </thead>
+          <tbody id="custDueTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Payment Receipts History</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Receipt #</th><th>Date</th><th>Order ID</th><th>Party</th><th>Mode</th><th>Amount</th><th>Note</th></tr>
+          </thead>
+          <tbody id="payHistoryTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="staff" class="section">
+    <div class="card">
+      <h2>Add Staff Member</h2>
+      <form class="form-grid" onsubmit="addStaff(event)">
+        <div><label>Staff Name</label><input id="stName" required placeholder="e.g. Imran Master" /></div>
+        <div><label>Role</label><input id="stRole" required placeholder="Cutting / Stitching / Packing" /></div>
+        <div><label>Monthly Salary (₹)</label><input id="stSalary" type="number" min="0" required /></div>
+        <div><button class="btn" type="submit">+ Add Staff</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Record Salary / Advance Payment</h2>
+      <form class="form-grid" onsubmit="addStaffTxn(event)">
+        <div><label>Date</label><input id="stTxnDate" type="date" required /></div>
+        <div><label>Staff Member</label><select id="stSelect" required></select></div>
+        <div>
+          <label>Type</label>
+          <select id="stTxnType">
+            <option value="Advance">Advance</option>
+            <option value="Salary">Monthly Salary</option>
+          </select>
+        </div>
+        <div><label>Amount (₹)</label><input id="stTxnAmt" type="number" min="1" required /></div>
+        <div><button class="btn btn-accent" type="submit">+ Record Payout</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Staff Ledger Summary</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Role</th><th>Monthly Salary</th><th>Total Advance</th><th>Salary Paid</th><th>Balance Payable</th></tr>
+          </thead>
+          <tbody id="staffTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="expenses" class="section">
+    <div class="card">
+      <h2>Add Business Expense</h2>
+      <form class="form-grid" onsubmit="addExpense(event)">
+        <div><label>Date</label><input id="expDate" type="date" required /></div>
+        <div>
+          <label>Category</label>
+          <select id="expCat">
+            <option value="Fabric & Raw Material">Fabric & Raw Material</option>
+            <option value="Job Work / Stitching">Job Work / Stitching</option>
+            <option value="Packing & Labels">Packing & Labels</option>
+            <option value="Transport / Freight">Transport / Freight</option>
+            <option value="Rent & Electricity">Rent & Electricity</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div><label>Description</label><input id="expDesc" required placeholder="e.g. Cotton Hosiery Roll 50kg" /></div>
+        <div><label>Amount (₹)</label><input id="expAmt" type="number" min="1" required /></div>
+        <div><button class="btn" type="submit">+ Save Expense</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="toolbar-row">
+        <h2 style="margin:0;border:none;padding:0;">Expense Register</h2>
+        <input id="expSearch" placeholder="Search category / note..." oninput="renderExpenses()" style="width:190px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr>
+          </thead>
+          <tbody id="expTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="pnl" class="section">
+    <div class="card">
+      <h2>Month-End Profit & Loss Statement</h2>
+      <div style="max-width: 240px; margin-bottom: 16px;">
+        <label>Select Month</label>
+        <input type="month" id="pnlMonth" onchange="renderPnL()" />
+      </div>
+      <div class="grid-kpi" id="pnlKpis"></div>
+      <table>
+        <thead><tr><th>Particulars</th><th>Amount (₹)</th></tr></thead>
+        <tbody id="pnlTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="invoiceModal" class="modal-backdrop" onclick="if(event.target===this) closeInvoice()">
+  <div class="slip-wrap">
+    <div class="inv-toolbar">
+      <strong style="color:#111827;">Wholesale Bill Slip</strong>
+      <div>
+        <button class="btn btn-accent" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-danger" onclick="closeInvoice()">Close</button>
+      </div>
+    </div>
+    <div id="invoiceContent"></div>
+  </div>
+</div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxszhis30x3W5QQdnybVGvNUFStx02wrINJ-4odUKuovl50Rp5D_KrFE6Fy4zQr50ET/exec';
+  const BUSINESS = {
+    name: 'Faiza Enterprises',
+    tagline: 'Night Suit Manufacturing & Wholesale',
+    address: 'Shop 14, Sadar Bazar, Meerut, UP',
+    phone: '+91 98112 23344'
+  };
+  const DEFAULT_PIN = '1234';
+  const LOW_STOCK_THRESHOLD = 10;
+
+  let db = { inventory: [], orders: [], payments: [], staff: [], staffTxns: [], expenses: [] };
+  let draftItems = [];
+
+  function unlockPortal() {
+    const val = document.getElementById('pinInput').value.trim();
+    if (val === DEFAULT_PIN) {
+      document.getElementById('pinScreen').classList.add('unlocked');
+      sessionStorage.setItem('faiza_unlocked', '1');
+      document.getElementById('pinInput').value = '';
+    } else {
+      alert('Galat PIN! Try 1234.');
+    }
+  }
+  function lockPortal() {
+    sessionStorage.removeItem('faiza_unlocked');
+    document.getElementById('pinScreen').classList.remove('unlocked');
+  }
+  if (sessionStorage.getItem('faiza_unlocked') === '1') {
+    document.getElementById('pinScreen').classList.add('unlocked');
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `faiza_enterprises_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed.inventory || !parsed.orders) throw new Error('Invalid backup structure');
+        db = parsed;
+        saveDB();
+        alert('Backup restored & synced to Google Sheet!');
+      } catch (err) {
+        alert('Backup file invalid hai: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  function setStatus(msg) {
+    document.getElementById('syncStatus').textContent = msg;
+  }
+
+  async function apiGet(action = 'get') {
+    const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'API failed');
+    return json;
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Save failed');
+    return json;
+  }
+
+  function saveDB() {
+    renderAll();
+    setStatus('Saving to Google Sheet...');
+    apiPost({ action: 'save', data: db })
+      .then(() => setStatus('Saved to Google Sheet ✓'))
+      .catch((err) => {
+        setStatus('Save Error!');
+        alert('Error saving to Google Sheet: ' + err.message);
+      });
+  }
+
+  function resetAllData() {
+    if (!confirm('Kya aap saara data reset karke demo data load karna chahte hain?')) return;
+    setStatus('Resetting...');
+    apiPost({ action: 'reset' })
+      .then((res) => {
+        db = res.data;
+        draftItems = [];
+        renderAll();
+        setStatus('Reset Complete ✓');
+      })
+      .catch((err) => {
+        setStatus('Reset Error!');
+        alert('Reset failed: ' + err.message);
+      });
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function addInventory(e) {
+    e.preventDefault();
+    const name = document.getElementById('invName').value.trim();
+    const cost = +document.getElementById('invCost').value;
+    const sell = +document.getElementById('invSell').value;
+    const S = +document.getElementById('invS').value;
+    const M = +document.getElementById('invM').value;
+    const L = +document.getElementById('invL').value;
+    const XL = +document.getElementById('invXL').value;
+
+    const existing = db.inventory.find(i => i.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      existing.cost = cost; existing.sell = sell;
+      existing.S += S; existing.M += M; existing.L += L; existing.XL += XL;
+    } else {
+      db.inventory.push({ id: 'INV-' + Date.now(), name, cost, sell, S, M, L, XL });
+    }
+    e.target.reset();
+    saveDB();
+  }
+
+  function adjustStock(id, size, delta) {
+    const item = db.inventory.find(i => i.id === id);
+    if (item && item[size] + delta >= 0) {
+      item[size] += delta;
+      saveDB();
+    }
+  }
+
+  function isLowItem(item) {
+    return ['S', 'M', 'L', 'XL'].some(sz => Number(item[sz] || 0) < LOW_STOCK_THRESHOLD);
+  }
+
+  function sizeCell(item, sz) {
+    const val = Number(item[sz] || 0);
+    const low = val < LOW_STOCK_THRESHOLD ? `<span class="low-pill">LOW</span>` : '';
+    return `${val}${low} <button class="btn btn-sm" onclick="adjustStock('${item.id}','${sz}',1)">+</button>`;
+  }
+
+  function renderInventory() {
+    let totalPcs = 0, stockCostVal = 0, stockSellVal = 0, lowCount = 0;
+    const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
+    const lowOnly = !!document.getElementById('invLowOnly')?.checked;
+
+    db.inventory.forEach(item => {
+      const pcs = Number(item.S || 0) + Number(item.M || 0) + Number(item.L || 0) + Number(item.XL || 0);
+      totalPcs += pcs;
+      stockCostVal += pcs * Number(item.cost || 0);
+      stockSellVal += pcs * Number(item.sell || 0);
+      if (isLowItem(item)) lowCount++;
+    });
+
+    const filtered = db.inventory.filter(item => {
+      const matchName = !q || item.name.toLowerCase().includes(q);
+      const matchLow = !lowOnly || isLowItem(item);
+      return matchName && matchLow;
+    });
+
+    const tbody = document.getElementById('invTable');
+    tbody.innerHTML = '';
+    filtered.forEach(item => {
+      const pcs = Number(item.S || 0) + Number(item.M || 0) + Number(item.L || 0) + Number(item.XL || 0);
+      const rowLow = isLowItem(item);
+      tbody.innerHTML += `
+        <tr class="${rowLow ? 'low-stock' : ''}">
+          <td><strong>${item.name}</strong></td>
+          <td>${fmt(item.cost)}</td>
+          <td>${fmt(item.sell)}</td>
+          <td>${sizeCell(item, 'S')}</td>
+          <td>${sizeCell(item, 'M')}</td>
+          <td>${sizeCell(item, 'L')}</td>
+          <td>${sizeCell(item, 'XL')}</td>
+          <td><strong>${pcs}</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteInv('${item.id}')">Delete</button></td>
+        </tr>`;
+    });
+
+    document.getElementById('invKpis').innerHTML = `
+      <div class="kpi"><small>Total Designs</small><strong>${db.inventory.length}</strong></div>
+      <div class="kpi"><small>Total Stock Pieces</small><strong>${totalPcs} Pcs</strong></div>
+      <div class="kpi"><small>Low Stock Designs</small><strong style="color:${lowCount > 0 ? 'var(--danger)' : 'var(--accent)'}">${lowCount}</strong></div>
+      <div class="kpi"><small>Stock Cost Value</small><strong>${fmt(stockCostVal)}</strong></div>
+      <div class="kpi"><small>Potential Sale Value</small><strong>${fmt(stockSellVal)}</strong></div>
+    `;
+
+    const sel = document.getElementById('ordDesign');
+    const prevVal = sel.value;
+    sel.innerHTML = db.inventory
+      .map(i => `<option value="${i.id}">${i.name} (S:${i.S}, M:${i.M}, L:${i.L}, XL:${i.XL})</option>`).join('');
+    if (prevVal && db.inventory.some(i => i.id === prevVal)) sel.value = prevVal;
+    syncDraftRate();
+  }
+
+  function deleteInv(id) {
+    db.inventory = db.inventory.filter(i => i.id !== id);
+    saveDB();
+  }
+
+  function renderSavedParties() {
+    const partyMap = {};
+    db.orders.forEach(o => {
+      if (o.customer && !partyMap[o.customer]) {
+        partyMap[o.customer] = { address: o.address || '', phone: o.phone || '' };
+      }
+    });
+    const sel = document.getElementById('ordPartySelect');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">-- Type New Party Below --</option>' +
+      Object.keys(partyMap).sort().map(name => `<option value="${name}">${name}</option>`).join('');
+    if (prev && partyMap[prev]) sel.value = prev;
+    window._savedParties = partyMap;
+  }
+
+  function fillPartyDetails() {
+    const name = document.getElementById('ordPartySelect').value;
+    if (!name || !window._savedParties?.[name]) return;
+    document.getElementById('ordCust').value = name;
+    document.getElementById('ordAddr').value = window._savedParties[name].address || '';
+    document.getElementById('ordPhone').value = window._savedParties[name].phone || '';
+  }
+
+  function syncDraftRate() {
+    const item = db.inventory.find(i => i.id === document.getElementById('ordDesign').value);
+    if (item) document.getElementById('ordRate').value = item.sell;
+  }
+
+  function getReservedQty(designId, size) {
+    return draftItems
+      .filter(d => d.designId === designId && d.size === size)
+      .reduce((sum, d) => sum + d.qty, 0);
+  }
+
+  function addItemToDraft() {
+    const designId = document.getElementById('ordDesign').value;
+    const size = document.getElementById('ordSize').value;
+    const qty = +document.getElementById('ordQty').value;
+    const rate = +document.getElementById('ordRate').value;
+    const item = db.inventory.find(i => i.id === designId);
+
+    if (!item || qty < 1) return;
+    const available = Number(item[size] || 0) - getReservedQty(designId, size);
+    if (available < qty) {
+      alert(`Stock kam hai! ${item.name} Size ${size} mein sirf ${Math.max(0, available)} pcs available hain.`);
+      return;
+    }
+
+    draftItems.push({
+      designId: item.id,
+      designName: item.name,
+      size,
+      qty,
+      rate,
+      costPrice: Number(item.cost || 0),
+      amount: qty * rate
+    });
+
+    document.getElementById('ordQty').value = 1;
+    renderDraftItems();
+  }
+
+  function removeDraftItem(index) {
+    draftItems.splice(index, 1);
+    renderDraftItems();
+  }
+
+  function renderDraftItems() {
+    const tbody = document.getElementById('draftItemsTable');
+    if (!draftItems.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="color:#6b7280;text-align:center;">No items added yet. Select design, size & qty above.</td></tr>';
+      document.getElementById('draftGrandTotal').textContent = fmt(0);
+      return;
+    }
+
+    let total = 0;
+    tbody.innerHTML = draftItems.map((d, idx) => {
+      total += d.amount;
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${d.designName}</strong></td>
+          <td>${d.size}</td>
+          <td>${fmt(d.rate)}</td>
+          <td>${d.qty}</td>
+          <td><strong>${fmt(d.amount)}</strong></td>
+          <td><button class="btn btn-danger btn-sm" type="button" onclick="removeDraftItem(${idx})">Remove</button></td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('draftGrandTotal').textContent = fmt(total);
+  }
+
+  function getOrderItems(ord) {
+    if (Array.isArray(ord.items) && ord.items.length) return ord.items;
+    return [{
+      designId: ord.designId,
+      designName: ord.designName,
+      size: ord.size,
+      qty: Number(ord.qty || 0),
+      rate: Number(ord.rate || 0),
+      costPrice: Number(ord.costPrice || 0),
+      amount: Number(ord.grandTotal || ord.taxable || ((ord.rate || 0) * (ord.qty || 0)))
+    }];
+  }
+
+  function createOrder() {
+    const customer = document.getElementById('ordCust').value.trim();
+    const date = document.getElementById('ordDate').value;
+    if (!customer || !date) {
+      alert('Please enter Date and Customer / Party Name.');
+      return;
+    }
+    if (!draftItems.length) {
+      alert('Kam se kam ek item bill mein add karein.');
+      return;
+    }
+
+    for (const d of draftItems) {
+      const inv = db.inventory.find(i => i.id === d.designId);
+      if (!inv || Number(inv[d.size] || 0) < d.qty) {
+        alert(`Stock insufficient for ${d.designName} (${d.size}).`);
+        return;
+      }
+    }
+
+    draftItems.forEach(d => {
+      const inv = db.inventory.find(i => i.id === d.designId);
+      if (inv) inv[d.size] -= d.qty;
+    });
+
+    const totalAmount = draftItems.reduce((s, d) => s + d.amount, 0);
+    const totalCogs = draftItems.reduce((s, d) => s + (d.costPrice * d.qty), 0);
+    const paid = +document.getElementById('ordPaid').value || 0;
+    const seq = db.orders.length + 1;
+    const orderId = String(1000 + seq);
+    const billNo = `SLIP-${new Date().getFullYear()}-${String(seq).padStart(3, '0')}`;
+    const itemsCopy = draftItems.map(d => ({ ...d }));
+
+    db.orders.unshift({
+      id: orderId,
+      billNo,
+      date,
+      customer,
+      address: document.getElementById('ordAddr').value.trim(),
+      phone: document.getElementById('ordPhone').value.trim(),
+      transport: document.getElementById('ordTransport').value.trim(),
+      items: itemsCopy,
+      cogs: totalCogs,
+      grandTotal: totalAmount,
+      paid,
+      status: 'Active'
+    });
+
+    if (paid > 0) {
+      db.payments.unshift({
+        id: 'RCP-' + (101 + db.payments.length),
+        date,
+        orderId: '#' + orderId,
+        customer,
+        mode: 'Cash/UPI',
+        amount: paid,
+        note: 'Order Advance'
+      });
+    }
+
+    draftItems = [];
+    document.getElementById('ordPartySelect').value = '';
+    document.getElementById('ordCust').value = '';
+    document.getElementById('ordAddr').value = '';
+    document.getElementById('ordPhone').value = '';
+    document.getElementById('ordTransport').value = '';
+    document.getElementById('ordPaid').value = 0;
+    renderDraftItems();
+    saveDB();
+  }
+
+  function cancelOrder(id) {
+    const ord = db.orders.find(o => o.id === id);
+    if (!ord || ord.status === 'Cancelled') return;
+    if (confirm('Order cancel karein? Saare items ka stock wapas inventory mein add ho jayega.')) {
+      ord.status = 'Cancelled';
+      getOrderItems(ord).forEach(d => {
+        const item = db.inventory.find(i => i.id === d.designId);
+        if (item && item[d.size] !== undefined) item[d.size] += Number(d.qty || 0);
+      });
+      saveDB();
+    }
+  }
+
+  function deleteOrder(id) {
+    const ord = db.orders.find(o => o.id === id);
+    if (!ord) return;
+    if (!confirm(`Order #${id} permanently delete karein? Agar Active tha toh stock wapas add hoga aur is order ki receipts bhi hatengi.`)) return;
+
+    if (ord.status === 'Active') {
+      getOrderItems(ord).forEach(d => {
+        const item = db.inventory.find(i => i.id === d.designId);
+        if (item && item[d.size] !== undefined) item[d.size] += Number(d.qty || 0);
+      });
+    }
+    db.orders = db.orders.filter(o => o.id !== id);
+    db.payments = db.payments.filter(p => p.orderId !== '#' + id && p.orderId !== id);
+    saveDB();
+  }
+
+  function openInvoice(orderId) {
+    const ord = db.orders.find(o => o.id === orderId);
+    if (!ord) return;
+
+    const items = getOrderItems(ord);
+    const total = items.reduce((s, d) => s + Number(d.amount || (d.rate * d.qty) || 0), 0);
+    const paid = Number(ord.paid || 0);
+    const due = Math.max(0, total - paid);
+
+    const rowsHtml = items.map((d, idx) => {
+      const amt = Number(d.amount || (d.rate * d.qty) || 0);
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${d.designName}</td>
+          <td>${d.size}</td>
+          <td style="text-align:right;">${fmt(d.rate)}</td>
+          <td style="text-align:right;">${d.qty}</td>
+          <td style="text-align:right;"><strong>${fmt(amt)}</strong></td>
+        </tr>`;
+    }).join('');
+
+    const transportText = ord.transport ? ord.transport : '___________________________';
+
+    document.getElementById('invoiceContent').innerHTML = `
+      <div class="slip-paper">
+        <div class="slip-top">
+          <div class="slip-shop">
+            <h3>${BUSINESS.name}</h3>
+            <p>${BUSINESS.tagline}</p>
+            <p>${BUSINESS.address} | Tel: ${BUSINESS.phone}</p>
+          </div>
+          <div class="slip-meta-box">
+            <div><strong>Slip No:</strong> ${ord.billNo || ('SLIP-' + ord.id)}</div>
+            <div><strong>Order ID:</strong> #${ord.id}</div>
+            <div><strong>Date:</strong> ${ord.date}</div>
+          </div>
+        </div>
+
+        <div class="slip-party">
+          <div>
+            <strong>Party Name:</strong> ${ord.customer}
+            ${ord.address ? `<br/><strong>Address:</strong> ${ord.address}` : ''}
+          </div>
+          <div>
+            ${ord.phone ? `<strong>Mobile:</strong> ${ord.phone}<br/>` : ''}
+            <strong>Account Status:</strong> ${due === 0 ? 'Settled' : 'Balance Pending'}
+          </div>
+        </div>
+
+        <table class="slip-table">
+          <thead>
+            <tr>
+              <th style="width:45px;">S.No</th>
+              <th>Design / Particulars</th>
+              <th style="width:70px;">Size</th>
+              <th style="width:95px;text-align:right;">Rate</th>
+              <th style="width:70px;text-align:right;">Qty</th>
+              <th style="width:115px;text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="slip-transport-box">
+          <div><strong>Transport / Parcel Details:</strong> ${transportText}</div>
+          <div><strong>Bundles / Bilty No.:</strong> ______________</div>
+        </div>
+
+        <div class="slip-footer">
+          <div class="slip-terms">
+            <div>Goods once sold will be taken back only on manufacturing defect.</div>
+            <div>Subject to local jurisdiction.</div>
+            <div class="slip-sign">For ${BUSINESS.name}</div>
+          </div>
+          <div class="slip-calc">
+            <div class="slip-calc-row"><span>Gross Total</span><span>${fmt(total)}</span></div>
+            <div class="slip-calc-row"><span>Paid / Advance</span><span>${fmt(paid)}</span></div>
+            <div class="slip-calc-grand"><span>Net Due</span><span>${fmt(due)}</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('invoiceModal').classList.add('open');
+  }
+
+  function closeInvoice() {
+    document.getElementById('invoiceModal').classList.remove('open');
+  }
+
+  function renderOrders() {
+    renderSavedParties();
+    const q = (document.getElementById('ordSearch')?.value || '').trim().toLowerCase();
+    const filter = document.getElementById('ordStatusFilter')?.value || 'ALL';
+
+    const tbody = document.getElementById('ordTable');
+    tbody.innerHTML = '';
+
+    db.orders.filter(o => {
+      const items = getOrderItems(o);
+      const total = Number(o.grandTotal || items.reduce((s, d) => s + Number(d.amount || (d.rate * d.qty) || 0), 0));
+      const due = Math.max(0, total - Number(o.paid || 0));
+      const matchSearch = !q ||
+        String(o.id).toLowerCase().includes(q) ||
+        (o.customer || '').toLowerCase().includes(q) ||
+        (o.phone || '').toLowerCase().includes(q);
+
+      if (!matchSearch) return false;
+      if (filter === 'DUE') return o.status === 'Active' && due > 0;
+      if (filter === 'PAID') return o.status === 'Active' && due === 0;
+      if (filter === 'CANCELLED') return o.status === 'Cancelled';
+      return true;
+    }).forEach(o => {
+      const items = getOrderItems(o);
+      const total = Number(o.grandTotal || items.reduce((s, d) => s + Number(d.amount || (d.rate * d.qty) || 0), 0));
+      const due = Math.max(0, total - Number(o.paid || 0));
+      const summary = items.map(d => `${d.designName} (${d.size}×${d.qty})`).join(', ');
+      const badge = o.status === 'Cancelled'
+        ? '<span class="badge badge-due">Cancelled</span>'
+        : due === 0
+          ? '<span class="badge badge-paid">Paid</span>'
+          : o.paid > 0
+            ? '<span class="badge badge-partial">Partial</span>'
+            : '<span class="badge badge-due">Unpaid</span>';
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>#${o.id}</strong></td>
+          <td>${o.date}</td>
+          <td>${o.customer}<br><small>${o.phone || ''}</small></td>
+          <td>${summary}</td>
+          <td><strong>${fmt(total)}</strong></td>
+          <td>${fmt(o.paid)}</td>
+          <td><strong>${fmt(due)}</strong></td>
+          <td>${badge}</td>
+          <td>
+            <button class="btn btn-sm" onclick="openInvoice('${o.id}')">Invoice</button>
+            ${o.status === 'Active' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.id}')">Cancel</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Del</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  function recordPayment(e) {
+    e.preventDefault();
+    const orderId = document.getElementById('payOrderSelect').value;
+    const amt = +document.getElementById('payAmount').value;
+    const ord = db.orders.find(o => o.id === orderId);
+    if (!ord) return;
+
+    const total = Number(ord.grandTotal || ord.taxable || 0);
+    const due = total - Number(ord.paid || 0);
+    if (amt > due) {
+      alert(`Due amount sirf ${fmt(due)} hai.`);
+      return;
+    }
+
+    ord.paid += amt;
+    db.payments.unshift({
+      id: 'RCP-' + (101 + db.payments.length),
+      date: document.getElementById('payDate').value,
+      orderId: '#' + ord.id, customer: ord.customer,
+      mode: document.getElementById('payMode').value,
+      amount: amt,
+      note: document.getElementById('payNote').value.trim()
+    });
+    e.target.reset();
+    document.getElementById('payDate').value = new Date().toISOString().slice(0, 10);
+    saveDB();
+  }
+
+  function renderPayments() {
+    let billed = 0, collected = 0;
+    const custMap = {};
+    const pendingOrders = [];
+
+    db.orders.filter(o => o.status === 'Active').forEach(o => {
+      const total = Number(o.grandTotal || o.taxable || 0);
+      billed += total;
+      collected += Number(o.paid || 0);
+      const due = Math.max(0, total - Number(o.paid || 0));
+      if (due > 0) pendingOrders.push({ ...o, _total: total, _due: due });
+
+      if (!custMap[o.customer]) custMap[o.customer] = { phone: o.phone, billed: 0, paid: 0 };
+      custMap[o.customer].billed += total;
+      custMap[o.customer].paid += Number(o.paid || 0);
+    });
+
+    document.getElementById('payKpis').innerHTML = `
+      <div class="kpi"><small>Total Billed</small><strong>${fmt(billed)}</strong></div>
+      <div class="kpi"><small>Total Collected</small><strong>${fmt(collected)}</strong></div>
+      <div class="kpi"><small>Total Customer Due</small><strong style="color:var(--danger)">${fmt(billed - collected)}</strong></div>
+    `;
+
+    document.getElementById('payOrderSelect').innerHTML = pendingOrders.length
+      ? pendingOrders.map(o => `<option value="${o.id}">#${o.id} - ${o.customer} (Due: ${fmt(o._due)})</option>`).join('')
+      : '<option value="">No Pending Dues</option>';
+
+    document.getElementById('custDueTable').innerHTML = Object.entries(custMap).map(([name, c]) => `
+      <tr>
+        <td><strong>${name}</strong></td>
+        <td>${c.phone || '-'}</td>
+        <td>${fmt(c.billed)}</td>
+        <td>${fmt(c.paid)}</td>
+        <td><strong style="color:${c.billed - c.paid > 0 ? 'var(--danger)' : 'var(--accent)'}">${fmt(c.billed - c.paid)}</strong></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('payHistoryTable').innerHTML = db.payments.map(p => `
+      <tr>
+        <td>${p.id}</td><td>${p.date}</td><td>${p.orderId}</td>
+        <td>${p.customer}</td><td>${p.mode}</td><td><strong>${fmt(p.amount)}</strong></td><td>${p.note || '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function addStaff(e) {
+    e.preventDefault();
+    db.staff.push({
+      id: 'ST-' + Date.now(),
+      name: document.getElementById('stName').value.trim(),
+      role: document.getElementById('stRole').value.trim(),
+      salary: +document.getElementById('stSalary').value
+    });
+    e.target.reset();
+    saveDB();
+  }
+
+  function addStaffTxn(e) {
+    e.preventDefault();
+    db.staffTxns.unshift({
+      id: 'STX-' + Date.now(),
+      date: document.getElementById('stTxnDate').value,
+      staffId: document.getElementById('stSelect').value,
+      type: document.getElementById('stTxnType').value,
+      amount: +document.getElementById('stTxnAmt').value
+    });
+    e.target.reset();
+    document.getElementById('stTxnDate').value = new Date().toISOString().slice(0, 10);
+    saveDB();
+  }
+
+  function renderStaff() {
+    document.getElementById('stSelect').innerHTML = db.staff.map(s => `<option value="${s.id}">${s.name} (${s.role})</option>`).join('');
+    document.getElementById('staffTable').innerHTML = db.staff.map(s => {
+      const txns = db.staffTxns.filter(t => t.staffId === s.id);
+      const adv = txns.filter(t => t.type === 'Advance').reduce((a, b) => a + b.amount, 0);
+      const sal = txns.filter(t => t.type === 'Salary').reduce((a, b) => a + b.amount, 0);
+      const bal = s.salary - (adv + sal);
+      return `
+        <tr>
+          <td><strong>${s.name}</strong></td><td>${s.role}</td><td>${fmt(s.salary)}</td>
+          <td>${fmt(adv)}</td><td>${fmt(sal)}</td><td><strong>${fmt(bal)}</strong></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function addExpense(e) {
+    e.preventDefault();
+    db.expenses.unshift({
+      id: 'EXP-' + Date.now(),
+      date: document.getElementById('expDate').value,
+      category: document.getElementById('expCat').value,
+      desc: document.getElementById('expDesc').value.trim(),
+      amount: +document.getElementById('expAmt').value
+    });
+    e.target.reset();
+    document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
+    saveDB();
+  }
+
+  function deleteExpense(id) {
+    db.expenses = db.expenses.filter(x => x.id !== id);
+    saveDB();
+  }
+
+  function renderExpenses() {
+    const q = (document.getElementById('expSearch')?.value || '').trim().toLowerCase();
+    const list = db.expenses.filter(x =>
+      !q || (x.category || '').toLowerCase().includes(q) || (x.desc || '').toLowerCase().includes(q)
+    );
+    document.getElementById('expTable').innerHTML = list.map(x => `
+      <tr>
+        <td>${x.date}</td><td>${x.category}</td><td>${x.desc}</td>
+        <td><strong>${fmt(x.amount)}</strong></td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteExpense('${x.id}')">Delete</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function renderPnL() {
+    const month = document.getElementById('pnlMonth').value;
+    const activeOrders = db.orders.filter(o => o.status === 'Active' && (!month || o.date.startsWith(month)));
+    const revenue = activeOrders.reduce((s, o) => s + Number(o.grandTotal || o.taxable || 0), 0);
+    const cogs = activeOrders.reduce((s, o) => {
+      if (o.cogs !== undefined) return s + Number(o.cogs || 0);
+      return s + getOrderItems(o).reduce((cs, d) => cs + (Number(d.costPrice || 0) * Number(d.qty || 0)), 0);
+    }, 0);
+    const grossProfit = revenue - cogs;
+
+    const staffPayout = db.staffTxns
+      .filter(t => !month || t.date.startsWith(month))
+      .reduce((s, t) => s + t.amount, 0);
+
+    const otherExp = db.expenses
+      .filter(x => !month || x.date.startsWith(month))
+      .reduce((s, x) => s + x.amount, 0);
+
+    const netProfit = grossProfit - (staffPayout + otherExp);
+
+    document.getElementById('pnlKpis').innerHTML = `
+      <div class="kpi"><small>Total Sales</small><strong>${fmt(revenue)}</strong></div>
+      <div class="kpi"><small>Gross Profit</small><strong>${fmt(grossProfit)}</strong></div>
+      <div class="kpi"><small>Total Expenses + Staff</small><strong>${fmt(staffPayout + otherExp)}</strong></div>
+      <div class="kpi"><small>Net Profit / Loss</small><strong style="color:${netProfit >= 0 ? 'var(--accent)' : 'var(--danger)'}">${fmt(netProfit)}</strong></div>
+    `;
+
+    document.getElementById('pnlTable').innerHTML = `
+      <tr><td>Total Sales Revenue</td><td>${fmt(revenue)}</td></tr>
+      <tr><td>Less: Cost of Goods Sold (COGS)</td><td>- ${fmt(cogs)}</td></tr>
+      <tr><td><strong>Gross Profit</strong></td><td><strong>${fmt(grossProfit)}</strong></td></tr>
+      <tr><td>Less: Staff Salary & Advance Paid</td><td>- ${fmt(staffPayout)}</td></tr>
+      <tr><td>Less: Operating & Material Expenses</td><td>- ${fmt(otherExp)}</td></tr>
+      <tr><td><strong>Net Profit / (Loss)</strong></td><td><strong>${fmt(netProfit)}</strong></td></tr>
+    `;
+  }
+
+  function renderAll() {
+    renderInventory();
+    renderDraftItems();
+    renderOrders();
+    renderPayments();
+    renderStaff();
+    renderExpenses();
+    renderPnL();
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  ['ordDate', 'payDate', 'stTxnDate', 'expDate'].forEach(id => document.getElementById(id).value = today);
+  document.getElementById('pnlMonth').value = today.slice(0, 7);
+
+  apiGet('get')
+    .then((res) => {
+      db = res.data;
+      renderAll();
+      setStatus('Synced with Google Sheet ✓');
+    })
+    .catch((err) => {
+      setStatus('Load Error!');
+      alert('Failed to load data: ' + err.message);
+    });
+</script>
+</body>
+</html>
